@@ -13,7 +13,8 @@ The name is the Q-code operators send to ask for slower sending: `QRS?` means "s
     from tiles
   - *listen and read, typed*: the same, but you type the answer
   - *write*: you build the code for some English from tiles of dots and dashes
-  - *listen only*: you hear the code without seeing it, and pick tiles or type the answer
+  - *listen only*: you hear the code without seeing it (a bar shows how far through it is),
+    and pick tiles or type the answer
   - *tap*: you key the code in yourself, on the big button or with the space bar
 - A right answer moves on automatically. A wrong one shows the answer and waits for you to
   continue. The more you get right, the more confetti at the end.

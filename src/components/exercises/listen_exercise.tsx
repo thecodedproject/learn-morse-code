@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react"
+import { FormEvent, useEffect, useRef, useState } from "react"
 import { isCorrect } from "../../lib/grading"
 import { PlayState, player } from "../../lib/player"
 import { slowTiming } from "../../lib/timing"
@@ -21,10 +21,25 @@ export function ListenExercise({ exercise, timing, locked, onAnswer, showCode, a
   const [placed, setPlaced] = useState<string[]>([])
   const [typed, setTyped] = useState("")
   const text = exercise.item.text
+  const playCount = useRef(0)
+  const progressFill = useRef<HTMLDivElement>(null)
+
+  // set directly, as it changes every frame
+  const showProgress = (fraction: number) => {
+    if (progressFill.current != null) {
+      progressFill.current.style.transform = `scaleX(${fraction})`
+    }
+  }
 
   const play = (slow = false) => {
+    const id = ++playCount.current
     setPlaying(true)
-    player.play(text, slow ? slowTiming(timing) : timing, setPlayState).then(() => setPlaying(false))
+    player.play(text, slow ? slowTiming(timing) : timing, setPlayState, showProgress).then(() => {
+      // playing again cuts off the last one, which mustn't then mark the new one as over
+      if (id == playCount.current) {
+        setPlaying(false)
+      }
+    })
   }
 
   useEffect(() => {
@@ -60,6 +75,9 @@ export function ListenExercise({ exercise, timing, locked, onAnswer, showCode, a
           <button type="button" className="playSlow" onClick={() => play(true)} aria-label="Play slowly" title="Play slowly">
             <TortoiseIcon />
           </button>
+        </div>
+        <div className={`playProgress${playing ? " playing" : ""}`} aria-hidden="true">
+          <div ref={progressFill} className="playProgressFill" />
         </div>
         {showCode && (
           <div className="codeCard">

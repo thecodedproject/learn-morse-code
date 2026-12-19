@@ -142,6 +142,30 @@
   50% { transform: scale(1.1); }
 }
 
+/* how far through the code is; it fades away once the code has finished */
+.playProgress {
+  width: 100%;
+  max-width: 320px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--pressed-bg);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 300ms 150ms;
+}
+
+.playProgress.playing {
+  opacity: 1;
+  transition: opacity 100ms;
+}
+
+.playProgressFill {
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
 .playSlow {
   width: 56px;
   height: 56px;
@@ -157,6 +181,7 @@
 }
 
 .codeCard {
+  container-type: inline-size; /* the code is sized to fit, see .morse-large */
   display: flex;
   justify-content: center;
   width: 100%;
@@ -235,7 +260,9 @@
 
 .tapWord {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 14px;
 }
 
 .tapLetter {
@@ -542,12 +569,6 @@
 .introItem .morse-small {
   max-width: 100%;
   font-size: 10px;
-}
-
-.introItem .morseWord {
-  flex-wrap: wrap;
-  justify-content: center;
-  row-gap: 0.6em;
 }
 
 .lessonIntroBody .introItems li.wide {

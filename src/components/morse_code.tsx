@@ -1,3 +1,4 @@
+import { CSSProperties } from "react"
 import { encode } from "../lib/morse"
 import { PlayState } from "../lib/player"
 import "./morse_code.css"
@@ -14,8 +15,10 @@ interface Props {
 export function MorseCode({ text, playState, size = "large" }: Props): JSX.Element {
   let n = 0
   const words = encode(text)
+  const widest = Math.max(1, ...words.map((word, w) => wordWidth(word) + (w > 0 ? SLASH_WIDTH : 0)))
+  const style = { "--widest-word": widest.toFixed(2) } as CSSProperties
   return (
-    <span className={`morse morse-${size}`} aria-label={describe(words)} role="img">
+    <span className={`morse morse-${size}`} style={style} aria-label={describe(words)} role="img">
       {words.map((word, w) => (
         <span key={w} className="morseWordWrap">
           {w > 0 && <span className="morseSlash" aria-hidden="true">/</span>}
@@ -58,6 +61,16 @@ export function MorseGlyphs({ code }: { code: string }): JSX.Element {
       ))}
     </span>
   )
+}
+
+const SLASH_WIDTH = 1.7 // em, with its margins
+
+// wordWidth is how wide a word is drawn on one line at the large size, in em, going
+// by the sizes and gaps in the CSS, with a little to spare
+function wordWidth(word: string[]): number {
+  const letters = word.map(code =>
+    code.split("").reduce((sum, kind) => sum + (kind == "." ? 0.5 : 1.5), 0) + 0.28 * (code.length - 1))
+  return letters.reduce((sum, l) => sum + l, 0) + 0.75 * (word.length - 1) + 0.2
 }
 
 function describe(words: string[][]): string {

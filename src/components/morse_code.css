@@ -13,7 +13,9 @@
 }
 
 .morseWord {
-  gap: 0.75em;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6em 0.75em;
 }
 
 .morseSlash {
@@ -56,7 +58,16 @@
 }
 
 .morse-large {
-  font-size: 28px;
+  --max-size: 28px;
+  font-size: var(--max-size);
+}
+
+/* a long word shrinks to fit on one line of its container, but only so far: past
+   that it goes on to more lines, between letters */
+@supports (width: 1cqw) {
+  .morse-large {
+    font-size: clamp(16px, 100cqw / var(--widest-word), var(--max-size));
+  }
 }
 
 .morse-small {
@@ -64,15 +75,15 @@
 }
 
 .morse-small .morseWord {
-  gap: 0.6em;
+  gap: 0.6em 1.3em;
 }
 
-.morse-small .morseLetter + .morseLetter {
+.morse-small > .morseLetter + .morseLetter {
   margin-left: 0.7em;
 }
 
 @media (max-width: 420px) {
   .morse-large {
-    font-size: 22px;
+    --max-size: 22px;
   }
 }

@@ -203,11 +203,18 @@ function LessonIntro({ lessonRef, timing, onStart, onQuit }: {
   const { lesson, isTest, chapter, lessonIndex } = lessonRef
   const [playing, setPlaying] = useState<string>()
   const [playState, setPlayState] = useState<PlayState>()
+  const playCount = useRef(0)
   useEffect(() => () => player.stop(), [])
 
   const play = (text: string) => {
+    const id = ++playCount.current
     setPlaying(text)
-    player.play(text, timing, setPlayState).then(() => setPlaying(p => p == text ? undefined : p))
+    player.play(text, timing, setPlayState).then(() => {
+      // playing again cuts off the last one, which mustn't then mark the new one as over
+      if (id == playCount.current) {
+        setPlaying(undefined)
+      }
+    })
   }
 
   // the new items to meet before starting (a test has nothing new)

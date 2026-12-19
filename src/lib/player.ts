@@ -110,9 +110,15 @@ export class MorsePlayer {
     return this.ctx
   }
 
-  // play sends text (or words of letter codes), reporting each element as it's heard and undefined once done.
+  // play sends text (or words of letter codes), reporting each element as it's heard and undefined once done,
+  // and on every frame how far through it is, from 0 to 1.
   // The promise resolves when it has finished or been stopped.
-  play(text: string | string[][], timing: Timing, onState?: (state: PlayState | undefined) => void): Promise<void> {
+  play(
+    text: string | string[][],
+    timing: Timing,
+    onState?: (state: PlayState | undefined) => void,
+    onProgress?: (fraction: number) => void,
+  ): Promise<void> {
     this.stop()
     const ctx = this.ensure()
     const timeline = buildTimeline(text, timing)
@@ -123,6 +129,7 @@ export class MorsePlayer {
     // if the audio clock stalls (the audio was cut off and hasn't come back), playing
     // still ends, going by the wall clock, so nothing waits on it for ever
     const deadline = performance.now() + (LEAD_IN + timeline.duration) * 1000 + 1500
+    onProgress?.(0)
     return new Promise(resolve => {
       let last: PlayState | undefined
       const done = () => {
@@ -137,6 +144,7 @@ export class MorsePlayer {
       this.finish = done
       const track = () => {
         const t = ctx.currentTime - start
+        onProgress?.(Math.min(1, Math.max(0, t / timeline.duration)))
         if (t > timeline.duration + 0.05 || performance.now() > deadline) {
           done()
           return
