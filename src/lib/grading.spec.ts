@@ -1,4 +1,5 @@
 import { isCorrect, normalize, sameLetters } from "./grading"
+import { sameSound } from "./morse"
 
 describe("grading", () => {
   it("ignores case, spacing and punctuation", () => {
@@ -14,6 +15,14 @@ describe("grading", () => {
 
   it("accepts alternatives", () => {
     expect(isCorrect("OK", "OKAY", ["OK"])).toBe(true)
+  })
+
+  it("takes = and BT for each other, as they sound the same", () => {
+    expect(isCorrect("bt", "=", sameSound("="))).toBe(true)
+    expect(isCorrect("=", "<BT>", sameSound("<BT>"))).toBe(true)
+    expect(isCorrect("BT", "<BT>", sameSound("<BT>"))).toBe(true)
+    expect(isCorrect("AR", "=", sameSound("="))).toBe(false)
+    expect(sameSound("TEA")).toEqual([])
   })
 
   it("can compare ignoring word gaps", () => {

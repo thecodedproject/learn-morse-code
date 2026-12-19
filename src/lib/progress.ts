@@ -1,5 +1,6 @@
 // How the learner has done: the best score in each lesson, which chapter tests they
-// have passed, and how many lessons they finished each day. Kept in the browser
+// have passed, and how many lessons (or lessons' worth of practice) they
+// finished each day. Kept in the browser
 // between visits.
 
 import { PASS_MARK } from "../course/types"
@@ -12,7 +13,7 @@ export interface LessonProgress {
 
 export interface Progress {
   lessons: Record<string, LessonProgress> // by lesson id; tests use their own id too
-  days: DayCounts // every lesson and test finished, whatever the score
+  days: DayCounts // every lesson, test and lesson's worth of practice finished, whatever the score
 }
 
 export const EMPTY_PROGRESS: Progress = { lessons: {}, days: {} }

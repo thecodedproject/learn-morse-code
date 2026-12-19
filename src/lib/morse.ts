@@ -75,6 +75,14 @@ export function displayText(text: string): string {
   return text.replace(/[<>]/g, "")
 }
 
+// sameSound is the other way to write text that sounds exactly the same, if there is one:
+// = and the prosign BT share a code
+export function sameSound(text: string): string[] {
+  return text.includes("<BT>") ? [text.replace(/<BT>/g, "=")]
+    : text.includes("=") ? [text.replace(/=/g, "<BT>")]
+      : []
+}
+
 // formatCode writes text's code out, with spaces between letters and " / " between
 // words, e.g. ".. - / .. ..."
 export function formatCode(text: string): string {

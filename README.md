@@ -18,6 +18,11 @@ The name is the Q-code operators send to ask for slower sending: `QRS?` means "s
   - *tap*: you key the code in yourself, on the big button or with the space bar
 - A right answer moves on automatically. A wrong one shows the answer and waits for you to
   continue. The more you get right, the more confetti at the end.
+- **Practice**, on the home screen, goes on for as long as you like. You choose the kinds of
+  exercise and the lessons to draw on (to begin with, every kind, and every lesson you've
+  completed). Later lessons come up more: the odds grow exponentially from the first lesson
+  chosen to the last, which is 8 times as likely. It all plays at the last lesson's speed,
+  and each lesson's worth of questions counts as a lesson towards the weekly goal.
 - Listening uses Farnsworth timing: each letter is sent at full speed and the gaps are
   stretched, so letters keep their rhythm. You can make it slower or faster in Settings.
 - Progress (best scores, and how many lessons were finished each day, shown week by week against a weekly goal), settings and the light/dark choice are kept in `localStorage`.

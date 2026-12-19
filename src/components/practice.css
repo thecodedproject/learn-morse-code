@@ -1,0 +1,122 @@
+/* choosing what to practise */
+
+.practiceSetup {
+  display: flex;
+  flex-direction: column;
+}
+
+.practiceSetup h1 {
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.practiceSetupText {
+  margin-top: 6px;
+  color: var(--fg-muted);
+  line-height: 1.4;
+}
+
+.checkHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 24px;
+  margin-bottom: 6px;
+}
+
+.checkHead h2 {
+  flex: 1;
+  font-size: 20px;
+}
+
+.checkCount {
+  margin-left: 4px;
+  color: var(--fg-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.checkHead .linkButton {
+  min-width: 48px;
+  min-height: 44px;
+}
+
+.checkGroup h3 {
+  margin: 14px 0 8px;
+}
+
+.checkList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--card-bg);
+  cursor: pointer;
+  transition: border-color 120ms;
+}
+
+.checkRow:hover,
+.checkRow.checked {
+  border-color: var(--accent);
+}
+
+.checkRow input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.checkRow .lessonSub {
+  white-space: normal;
+}
+
+.checkDone {
+  color: var(--good);
+  font-weight: 800;
+}
+
+/* keeps them clear of the Start button when tabbing down the page */
+.checkRow input,
+.checkHead .linkButton {
+  scroll-margin-bottom: 140px;
+}
+
+/* stays in reach however long the list is */
+.practiceSetupFooter {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  padding: 12px 0 calc(20px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.practiceSetupFooter .hintText:not(:empty) {
+  margin-bottom: 10px;
+}
+
+/* during practice */
+
+.practiceTally {
+  flex: 1;
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+
+.practiceFinish {
+  min-height: 44px;
+  padding: 0 8px;
+}

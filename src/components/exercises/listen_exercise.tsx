@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react"
 import { isCorrect } from "../../lib/grading"
+import { sameSound } from "../../lib/morse"
 import { PlayState, player } from "../../lib/player"
 import { slowTiming } from "../../lib/timing"
 import { MorseCode } from "../morse_code"
@@ -55,7 +56,7 @@ export function ListenExercise({ exercise, timing, locked, onAnswer, showCode, a
     if (locked) {
       return
     }
-    onAnswer(answer == "tiles" ? tilesCorrect(exercise, placed) : isCorrect(typed, text))
+    onAnswer(answer == "tiles" ? tilesCorrect(exercise, placed) : isCorrect(typed, text, sameSound(text)))
   }
 
   const ready = answer == "tiles" ? placed.length > 0 : typed.trim() != ""

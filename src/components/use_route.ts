@@ -6,11 +6,15 @@ import { useEffect, useState } from "react"
 //   #/chapter/c1         a chapter's lessons
 //   #/lesson/c1/0        a lesson (the one after the last is the chapter's test)
 //   #/progress           practice over the weeks
+//   #/practice           choosing what to practise
+//   #/practice/play      unlimited practice
 export type Route =
   | { screen: "home" }
   | { screen: "chapter", chapterId: string }
   | { screen: "lesson", chapterId: string, lessonIndex: number }
   | { screen: "progress" }
+  | { screen: "practice" }
+  | { screen: "practicePlay" }
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(p => p != "")
@@ -23,6 +27,9 @@ export function parseRoute(hash: string): Route {
   if (parts[0] == "progress") {
     return { screen: "progress" }
   }
+  if (parts[0] == "practice") {
+    return { screen: parts[1] == "play" ? "practicePlay" : "practice" }
+  }
   return { screen: "home" }
 }
 
@@ -32,11 +39,18 @@ export function routeHash(route: Route): string {
     case "chapter": return `#/chapter/${route.chapterId}`
     case "lesson": return `#/lesson/${route.chapterId}/${route.lessonIndex}`
     case "progress": return "#/progress"
+    case "practice": return "#/practice"
+    case "practicePlay": return "#/practice/play"
   }
 }
 
-export function go(route: Route) {
-  window.location.hash = routeHash(route)
+// go moves to another screen; replacing leaves the current one out of the back button's way
+export function go(route: Route, replace = false) {
+  if (replace) {
+    window.location.replace(routeHash(route))
+  } else {
+    window.location.hash = routeHash(route)
+  }
 }
 
 export function useRoute(): Route {

@@ -52,10 +52,12 @@ export function TapExercise({ exercise, keyUnitMs, locked, onAnswer }: ExerciseP
   }
 
   // the space bar works the key too
-  const latest = useRef({ press, release })
-  latest.current = { press, release }
+  const latest = useRef({ press, release, locked })
+  latest.current = { press, release, locked }
   useEffect(() => {
+    // (once it's marked, though, space on the Continue button presses that)
     const isKey = (e: KeyboardEvent) => e.code == "Space" && !(e.target instanceof HTMLInputElement)
+      && !(latest.current.locked && e.target instanceof HTMLButtonElement)
     const onDown = (e: KeyboardEvent) => {
       if (isKey(e)) {
         e.preventDefault()

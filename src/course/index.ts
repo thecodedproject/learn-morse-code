@@ -30,6 +30,11 @@ export function findLesson(chapterId: string, lessonIndex: number): LessonRef | 
   return { chapter, chapterIndex, lesson: isTest ? chapter.test : chapter.lessons[lessonIndex], lessonIndex, isTest }
 }
 
+// allLessonRefs is every lesson in the order they're taught, leaving out the tests
+export function allLessonRefs(): LessonRef[] {
+  return CHAPTERS.flatMap(c => c.lessons.map((_, i) => findLesson(c.id, i)!))
+}
+
 // nextLesson is the one after, running on into the next chapter
 export function nextLesson(ref: LessonRef): { chapterId: string, lessonIndex: number } | undefined {
   if (!ref.isTest) {

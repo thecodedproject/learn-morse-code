@@ -13,6 +13,13 @@ export function Home({ progress, goal }: { progress: Progress, goal: number }): 
         <p>Short lessons, a few minutes each. Listen, read, and tap your way from your first dot to whole words.</p>
       </div>
       <WeekCard progress={progress} goal={goal} />
+      <button type="button" className="chapterCard" onClick={() => go({ screen: "practice" })}>
+        <span className="chapterNumber" aria-hidden="true">∞</span>
+        <span className="chapterInfo">
+          <span className="chapterTitle">Practice</span>
+          <span className="chapterDescription">Keep going as long as you like, with the lessons and exercises you choose</span>
+        </span>
+      </button>
       <ol className="chapterList">
         {CHAPTERS.map((chapter, i) => {
           const done = chapter.lessons.filter(l => progress.lessons[l.id]?.completed).length

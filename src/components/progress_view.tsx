@@ -101,7 +101,7 @@ export function ProgressView({ progress, goal }: { progress: Progress, goal: num
         <Stat value={summary.bestWeek} label="best week" />
         <Stat value={summary.bestDay} label="best day" />
       </section>
-      <p className="hintText">Every lesson and test you finish counts, whatever the score. Change your goal in settings.</p>
+      <p className="hintText">Every lesson and test you finish counts, whatever the score, and so does each lesson's worth of practice questions. Change your goal in settings.</p>
     </div>
   )
 }

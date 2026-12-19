@@ -1,7 +1,7 @@
 // The learner's practice over time: how many lessons they finished each day, gathered
 // into weeks (Monday to Sunday, in local time) to measure against their weekly goal.
 
-// lessons finished, by local day ("2026-11-21")
+// lessons finished (a lesson's worth of practice counts as one), by local day ("2026-11-21")
 export type DayCounts = Record<string, number>
 
 export interface Day {

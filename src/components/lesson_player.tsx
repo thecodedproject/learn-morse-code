@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { LessonRef, lessonContext, lessonTiming } from "../course"
-import { ExerciseKind } from "../course/types"
-import { Exercise, generateLesson } from "../lib/lesson_gen"
+import { generateLesson } from "../lib/lesson_gen"
 import { displayText } from "../lib/morse"
 import { PlayState, player } from "../lib/player"
 import { Settings, SPEED_FACTOR } from "../lib/settings"
 import { scaleTiming, Timing } from "../lib/timing"
-import { ListenExercise, SpeakerIcon } from "./exercises/listen_exercise"
-import { TapExercise } from "./exercises/tap_exercise"
-import { ExerciseProps } from "./exercises/types"
-import { WriteTilesExercise } from "./exercises/write_tiles_exercise"
+import { ExerciseRunner } from "./exercise_runner"
+import { SpeakerIcon } from "./exercises/listen_exercise"
 import { LessonResult } from "./lesson_result"
 import { MorseCode } from "./morse_code"
 import "./lesson_player.css"
@@ -24,9 +21,6 @@ interface Props {
 
 type Phase = "intro" | "exercises" | "result"
 
-const ADVANCE_DELAY = 1000 // ms a right answer is shown before moving on
-const SLIDE_OUT = 300 // ms; matches .exerciseSlide.leaving in the CSS
-
 // LessonPlayer runs a lesson: the new letters or words to start with, then the
 // exercises one at a time, then the score.
 export function LessonPlayer({ lessonRef, settings, onFinish, onQuit, onNext }: Props): JSX.Element {
@@ -35,9 +29,6 @@ export function LessonPlayer({ lessonRef, settings, onFinish, onQuit, onNext }: 
   const [phase, setPhase] = useState<Phase>("intro")
   const [index, setIndex] = useState(0)
   const [results, setResults] = useState<boolean[]>([])
-  const [feedback, setFeedback] = useState<boolean>()
-  const [leaving, setLeaving] = useState(false)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   const exercises = useMemo(
     () => generateLesson(lesson, lessonContext(lessonRef), settings.exerciseCount, seed),
@@ -45,46 +36,18 @@ export function LessonPlayer({ lessonRef, settings, onFinish, onQuit, onNext }: 
   )
   const timing = scaleTiming(lessonTiming(lessonRef), SPEED_FACTOR[settings.speed])
 
-  useEffect(() => () => {
-    timers.current.forEach(clearTimeout)
-    player.stop()
-  }, [])
-
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(setTimeout(fn, ms))
-  }
-
   const start = () => {
     player.ensure()
     setIndex(0)
     setResults([])
-    setFeedback(undefined)
     setPhase("exercises")
   }
 
-  const answer = (correct: boolean) => {
-    if (feedback != undefined) {
-      return
+  const next = () => {
+    setIndex(index + 1)
+    if (index + 1 >= exercises.length) {
+      setPhase("result")
     }
-    player.stop()
-    player.chime(correct)
-    setFeedback(correct)
-    setResults(r => [...r, correct])
-    if (correct) {
-      later(advance, ADVANCE_DELAY)
-    }
-  }
-
-  const advance = () => {
-    setLeaving(true)
-    later(() => {
-      setLeaving(false)
-      setFeedback(undefined)
-      setIndex(index + 1)
-      if (index + 1 >= exercises.length) {
-        setPhase("result")
-      }
-    }, SLIDE_OUT)
   }
 
   // the score goes in once, as the result appears
@@ -96,7 +59,6 @@ export function LessonPlayer({ lessonRef, settings, onFinish, onQuit, onNext }: 
   }, [phase])
 
   const retry = () => {
-    timers.current.forEach(clearTimeout)
     setSeed(s => s + 1)
     start()
   }
@@ -117,84 +79,25 @@ export function LessonPlayer({ lessonRef, settings, onFinish, onQuit, onNext }: 
     )
   }
 
-  const exercise = exercises[index]
-  const done = index + (feedback != undefined ? 1 : 0)
-
+  const done = results.length
   return (
-    <div className="lessonPlayer">
-      <header className="lessonTop">
+    <ExerciseRunner
+      exercise={exercises[index]}
+      exerciseKey={`${seed}-${index}`}
+      timing={timing}
+      settings={settings}
+      onAnswer={correct => setResults(r => [...r, correct])}
+      onNext={next}
+      header={<>
         <button type="button" className="iconButton" onClick={onQuit} aria-label="Leave the lesson">
           <CloseIcon />
         </button>
         <div className="progressBar" role="progressbar" aria-valuemin={0} aria-valuemax={exercises.length} aria-valuenow={done}>
           <div className="progressFill" style={{ width: `${(done / exercises.length) * 100}%` }} />
         </div>
-      </header>
-
-      <div className="exerciseViewport">
-        {exercise && (
-          <div key={`${seed}-${index}`} className={`exerciseSlide${leaving ? " leaving" : ""}`}>
-            <ExerciseView
-              exercise={exercise}
-              timing={timing}
-              keyUnitMs={1200 / settings.keyWpm}
-              locked={feedback != undefined}
-              onAnswer={answer}
-            />
-          </div>
-        )}
-      </div>
-
-      {feedback != undefined && exercise && (
-        <FeedbackBar correct={feedback} exercise={exercise} onContinue={advance} />
-      )}
-    </div>
+      </>}
+    />
   )
-}
-
-function ExerciseView(props: ExerciseProps): JSX.Element {
-  const kind: ExerciseKind = props.exercise.kind
-  switch (kind) {
-    case "listenReadTiles": return <ListenExercise {...props} showCode answer="tiles" />
-    case "listenReadText": return <ListenExercise {...props} showCode answer="text" />
-    case "listenTiles": return <ListenExercise {...props} showCode={false} answer="tiles" />
-    case "listenText": return <ListenExercise {...props} showCode={false} answer="text" />
-    case "writeTiles": return <WriteTilesExercise {...props} />
-    case "tap": return <TapExercise {...props} />
-  }
-}
-
-function FeedbackBar({ correct, exercise, onContinue }: { correct: boolean, exercise: Exercise, onContinue: () => void }): JSX.Element {
-  const continueRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => continueRef.current?.focus(), [])
-  const { text, meaning } = exercise.item
-  return (
-    <div className={`feedbackBar ${correct ? "correct" : "wrong"}`} role="status">
-      <div className="feedbackInner">
-        <div className="feedbackText">
-          <strong>{correct ? pick(PRAISE, text) : "Not quite"}</strong>
-          {!correct && (
-            <div className="feedbackAnswer">
-              <span>The answer was <b>{displayText(text)}</b></span>
-              <MorseCode text={text} size="small" />
-            </div>
-          )}
-          {meaning && <div className="feedbackMeaning">{displayText(text)} means “{meaning}”</div>}
-        </div>
-        {!correct && (
-          <button ref={continueRef} type="button" className="primary" onClick={onContinue}>Continue</button>
-        )}
-      </div>
-    </div>
-  )
-}
-
-const PRAISE = ["Nice!", "Correct!", "Great!", "Spot on!", "Well done!", "Yes!"]
-
-function pick(list: string[], key: string): string {
-  let h = 0
-  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return list[(h + Math.floor(Date.now() / 1000)) % list.length]
 }
 
 function LessonIntro({ lessonRef, timing, onStart, onQuit }: {

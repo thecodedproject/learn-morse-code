@@ -56,7 +56,7 @@ function verdict(percent: number, isTest: boolean, passed: boolean): [string, st
   return ["Keep practising", "Morse takes time. Have another go at this lesson."]
 }
 
-function ScoreRing({ score }: { score: number }): JSX.Element {
+export function ScoreRing({ score }: { score: number }): JSX.Element {
   const r = 52
   const c = 2 * Math.PI * r
   return (
